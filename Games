@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Arcade</title>
+  <link id="favicon" rel="icon" href="https://placeholder.com">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #121212;
+      color: #ffffff;
+    }
+
+    /* Header & Controls */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: #1e1e1e;
+      border-bottom: 1px solid #333;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      color: #fff;
+      outline: none;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      background-color: #5865F2;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      background-color: #4752C4;
+    }
+
+    /* Game Grid View */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 20px;
+      padding: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .game-card {
+      background-color: #1e1e1e;
+      border-radius: 12px;
+      overflow: hidden;
+      color: white;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border: 1px solid #2c2c2c;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      border-color: #5865F2;
+    }
+
+    .game-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+    }
+
+    .game-card h3 {
+      padding: 12px;
+      font-size: 16px;
+    }
+
+    /* Fullscreen Player View */
+    #playerView {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .player-container {
+      flex: 1;
+      background-color: #000;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HOME VIEW -->
+  <div id="homeView">
+    <header>
+      <h1>🎮 My Arcade</h1>
+      <div class="controls">
+        <input type="text" id="searchBar" placeholder="Search games..." onkeyup="filterGames()">
+        <button onclick="cloakTab()" class="btn">Cloak Tab</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="game-grid" id="gameGrid">
+        
+        <div class="game-card" onclick="launchGame('https://github.io', 'PolyTrack')">
+          <img src="https://placeholder.com" alt="PolyTrack">
+          <h3>PolyTrack</h3>
+        </div>
+
+        <div class="game-card" onclick="launchGame('https://play2048.co', '2048')">
+          <img src="https://placeholder.com" alt="2048">
+          <h3>2048</h3>
+        </div>
+
+        <div class="game-card" onclick="launchGame('https://hextris.io', 'Hextris')">
+          <img src="https://placeholder.com" alt="Hextris">
+          <h3>Hextris</h3>
+        </div>
+
+        <div class="game-card" onclick="launchGame('https://nebezb.com', 'Flappy Bird')">
+          <img src="https://placeholder.com" alt="Flappy Bird">
+          <h3>Flappy Bird</h3>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- GAME PLAYER VIEW -->
+  <div id="playerView">
+    <header>
+      <button onclick="closeGame()" class="btn">⬅ Back to Games</button>
+      <h2 id="gameTitle">Playing Game</h2>
+      <button onclick="goFullscreen()" class="btn">⛶ Fullscreen</button>
+    </header>
+
+    <div class="player-container">
+      <iframe id="gameFrame" src="" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <script>
+    const homeView = document.getElementById('homeView');
+    const playerView = document.getElementById('playerView');
+    const gameFrame = document.getElementById('gameFrame');
+    const gameTitle = document.getElementById('gameTitle');
+    let isCloaked = false;
+
+    // Switch from Grid to Game Player
+    function launchGame(url, title) {
+      homeView.style.display = 'none';
+      playerView.style.display = 'flex';
+      gameTitle.textContent = title;
+      if (!isCloaked) {
+        document.title = title + " - My Arcade";
+      }
+      gameFrame.src = url;
+      gameFrame.onload = () => gameFrame.focus();
+    }
+
+    // Return to Grid & Stop Game Audio
+    function closeGame() {
+      gameFrame.src = "";
+      playerView.style.display = 'none';
+      homeView.style.display = 'block';
+      if (!isCloaked) {
+        document.title = "My Arcade";
+      }
+    }
+
+    // Fullscreen Toggle
+    function goFullscreen() {
+      if (gameFrame.requestFullscreen) {
+        gameFrame.requestFullscreen();
+      }
+      gameFrame.focus();
+    }
+
+    // Live Search Filter
+    function filterGames() {
+      const query = document.getElementById('searchBar').value.toLowerCase();
+      const cards = document.querySelectorAll('.game-card');
+      cards.forEach(card => {
+        const title = card.querySelector('h3').textContent.toLowerCase();
+        card.style.display = title.includes(query) ? 'block' : 'none';
+      });
+    }
+
+    // Tab Cloaker
+    function cloakTab() {
+      isCloaked = true;
+      document.title = "My Drive - Google Drive";
+      document.getElementById('favicon').href = "https://gstatic.com";
+    }
+  </script>
+
+</body>
+</html>
